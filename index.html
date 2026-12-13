@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyReach Family</title>
+<meta name="description" content="SkyReach: a school project concept for community drone search and rescue in Botswana.">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBF6F4}
+a{color:#B3172C}a:hover{color:#86101F}
+button:focus-visible,a:focus-visible{outline:3px solid #2E6FB0;outline-offset:3px}
+@keyframes sr-pulse{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.35);opacity:0}}
+.sr-pulse{animation:sr-pulse 2.2s ease-out infinite}
+@media (prefers-reduced-motion: reduce){.sr-pulse{animation:none}}
+</style>
+<style>[hidden]{display:none !important}</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #FBF6F4; font-family: Lexend, sans-serif; color: #1E2230; display: flex; flex-direction: column">
+  <header style="padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1100px; width: 100%; margin: 0 auto; box-sizing: border-box">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <svg width="36" height="24" viewBox="0 0 40 26" fill="none" stroke="#D3263A" stroke-width="2.2" aria-hidden="true"><ellipse cx="8" cy="5" rx="7" ry="2"></ellipse><ellipse cx="32" cy="5" rx="7" ry="2"></ellipse><path d="M8 7v3h24V7"></path><rect x="14" y="10" width="12" height="7" rx="3" fill="#D3263A"></rect><path d="M16 17l-3 6M24 17l3 6"></path></svg>
+      <span style="font-size: 21px; font-weight: 700">SkyReach</span>
+    </div>
+    <nav aria-label="Sections" style="display: flex; gap: 6px; background: #FFFFFF; border-radius: 14px; padding: 5px">
+      <button id="tab-em" aria-pressed="true" style="background: #D3263A; color: #FFFFFF; border: none; border-radius: 10px; padding: 11px 20px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Emergency</button>
+      <button id="tab-fa" aria-pressed="false" style="background: transparent; color: #1E2230; border: none; border-radius: 10px; padding: 11px 20px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Family</button>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 15px; color: #5B5F6E">Dumela, Naledi</span><span style="width: 40px; height: 40px; border-radius: 20px; background: #F3DCDC; color: #86101F; font-weight: 600; display: flex; align-items: center; justify-content: center">NM</span></div>
+  </header>
+
+  <div id="view-family" hidden>
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div>
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700">Your family</h1>
+      <p style="margin: 6px 0 0; font-size: 16px; color: #5B5F6E">Only people in your circle can see these locations.</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+      <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div id="members" style="display: flex; flex-direction: column; gap: 12px"></div>
+        <a href="#" style="text-align: center; border: 2px dashed #D9C9C6; color: #3E4252; text-decoration: none; border-radius: 18px; padding: 16px; font-size: 16px; font-weight: 600">Add a family member</a>
+      </div>
+      <aside style="flex: 1 1 300px; max-width: 420px; display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 260px; border-radius: 18px; overflow: hidden; background: #F4F1EF">
+          <svg width="100%" height="100%" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of where family members who share their location are">
+            <rect width="400" height="260" fill="#F4F1EF"></rect>
+            <g stroke="#FFFFFF" stroke-width="12" fill="none"><path d="M0 90 H400"></path><path d="M0 200 H400"></path><path d="M120 0 V260"></path><path d="M300 0 V260"></path></g>
+            <g stroke="#E7E1DD" stroke-width="4" fill="none"><path d="M0 145 H400"></path><path d="M210 0 V260"></path></g>
+            <g font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">
+              <circle cx="300" cy="200" r="16" fill="#D3263A"></circle><text x="300" y="204" text-anchor="middle">NM</text>
+              <circle cx="120" cy="90" r="16" fill="#2E6FB0"></circle><text x="120" y="94" text-anchor="middle">RK</text>
+              <circle cx="255" cy="145" r="16" fill="#2E6FB0"></circle><text x="255" y="149" text-anchor="middle">LM</text>
+              <circle cx="345" cy="120" r="16" fill="#B07A16"></circle><text x="345" y="124" text-anchor="middle">TM</text>
+            </g>
+            <text x="12" y="248" font-family="Lexend, sans-serif" font-size="12" fill="#6A6E7C">Tlokweng and Gaborone</text>
+          </svg>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <div><div style="font-size: 16px; font-weight: 600">Share my location</div><div style="font-size: 14px; color: #6A6E7C"><span id="share-text">Your circle can see where you are</span></div></div>
+          <button id="share-btn" aria-pressed="true" aria-label="Share my location" style="width: 56px; height: 32px; border-radius: 16px; border: none; background: #1E7A46; padding: 4px; display: flex; justify-content: flex-end; cursor: pointer"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></button>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #6A6E7C; line-height: 1.5">If someone's phone goes silent for 15 minutes, everyone in the circle gets an alert with their last location.</p>
+      </aside>
+    </div>
+  </main>
+  </div>
+
+  <div id="view-emergency" style="display: contents">
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; justify-content: center">
+
+    <div id="screen-home" style="display: contents">
+      <section style="flex: 999 1 460px; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12px">
+        <h1 style="margin: 0; font-size: 34px; font-weight: 700">Are you in an emergency?</h1>
+        <p style="margin: 0; font-size: 17px; color: #5B5F6E; line-height: 1.5; max-width: 380px">Press SOS. Your family and the police will see where you are.</p>
+        <div style="position: relative; width: 280px; height: 280px; margin: 28px 0 20px; display: flex; align-items: center; justify-content: center">
+          <span class="sr-pulse" style="position: absolute; inset: 0; border-radius: 50%; background: #F2C4C8"></span>
+          <span style="position: absolute; inset: 20px; border-radius: 50%; background: #F7DDE0"></span>
+          <button id="sos-btn" aria-label="SOS. Starts a 10 second countdown" style="position: relative; width: 196px; height: 196px; border-radius: 50%; border: none; background: #D3263A; color: #FFFFFF; font-family: Lexend, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 14px 30px rgba(179,23,44,0.35)"><span style="font-size: 50px; font-weight: 700; letter-spacing: 2px">SOS</span><span style="font-size: 16px; opacity: 0.9">Thusa</span></button>
+        </div>
+        <div style="width: 100%; background: #FFFFFF; border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; text-align: left; box-sizing: border-box">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D3263A" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
+          <div><div style="font-size: 15px; font-weight: 600">You are here</div><div style="font-size: 15px; color: #5B5F6E">Near Tlokweng Kgotla, Tlokweng</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div id="screen-count" hidden>
+      <section style="flex: 999 1 460px; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12px">
+        <h1 style="margin: 0; font-size: 34px; font-weight: 700">Sending your SOS</h1>
+        <p style="margin: 0; font-size: 17px; color: #5B5F6E; line-height: 1.5">Pressed by mistake? Tap Cancel now.</p>
+        <div style="position: relative; width: 260px; height: 260px; margin: 28px 0 20px">
+          <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#F3DCDC" stroke-width="16"></circle><circle cx="130" cy="130" r="110" fill="none" stroke="#D3263A" stroke-width="16" stroke-linecap="round" stroke-dasharray="691.15" id="ring" stroke-dashoffset="0" transform="rotate(-90 130 130)"></circle></svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 72px; font-weight: 700; color: #B3172C"><span id="count">10</span></span><span style="font-size: 15px; color: #5B5F6E">seconds</span></div>
+        </div>
+        <button data-cancel style="width: 100%; max-width: 360px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 14px; padding: 16px; font-family: Lexend, sans-serif; font-size: 18px; font-weight: 600; cursor: pointer">Cancel SOS</button>
+      </section>
+    </div>
+
+    <div id="screen-help" hidden>
+      <section style="flex: 999 1 460px; max-width: 620px; display: flex; flex-direction: column; gap: 16px">
+        <div style="background: #D3263A; color: #FFFFFF; border-radius: 20px; padding: 22px">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700"><span id="help-title">Sending your SOS to family</span></h1>
+          <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #FFE6E8">Stay where you are if it is safe. Keep your phone on. We will update you here.</p>
+          <span style="display: inline-block; margin-top: 12px; background: #FFFFFF; color: #86101F; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 10px">Demo only: no real call to 999 is made</span>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 18px 20px">
+          <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">What is happening now</h2>
+          <div id="steps"></div>
+        </div>
+        <div style="height: 260px; border-radius: 20px; overflow: hidden; background: #FFFFFF">
+          <svg width="100%" height="100%" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing your location and the police unit on its way">
+            <rect width="600" height="260" fill="#F4F1EF"></rect>
+            <g stroke="#FFFFFF" stroke-width="14" fill="none"><path d="M0 70 H600"></path><path d="M0 190 H600"></path><path d="M150 0 V260"></path><path d="M420 0 V260"></path></g>
+            <g stroke="#E7E1DD" stroke-width="5" fill="none"><path d="M0 130 H600"></path><path d="M290 0 V260"></path><path d="M520 0 V260"></path></g>
+            <path d="M150 190 H290 V70 H420" fill="none" stroke="#D3263A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="420" cy="70" r="14" fill="#D3263A" stroke="#FFFFFF" stroke-width="4"></circle>
+            <circle cx="150" cy="190" r="12" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="4"></circle>
+            <g font-family="Lexend, sans-serif" font-size="15" fill="#1E2230"><text x="438" y="56">You</text><text x="170" y="222">Police unit</text></g>
+          </svg>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <span style="width: 48px; height: 48px; border-radius: 24px; background: #DCE9F5; color: #1F4E7E; font-weight: 700; display: flex; align-items: center; justify-content: center">BPS</span>
+          <div style="flex: 1 1 160px"><div style="font-size: 16px; font-weight: 600">Police unit 2</div><div style="font-size: 15px; color: #5B5F6E">About 6 minutes away</div></div>
+          <a href="#" style="background: #D3263A; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px; padding: 13px 22px; border-radius: 12px">Call 999 (demo)</a>
+        </div>
+        <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <span style="width: 48px; height: 48px; border-radius: 24px; background: #F3DCDC; color: #86101F; font-weight: 700; display: flex; align-items: center; justify-content: center">RK</span>
+          <div style="flex: 1 1 160px"><div style="font-size: 16px; font-weight: 600">Rra Kagiso</div><div style="font-size: 15px; color: #5B5F6E">Family, alerted</div></div>
+          <a href="#" style="border: 2px solid #1E2230; color: #1E2230; text-decoration: none; font-weight: 600; font-size: 16px; padding: 11px 20px; border-radius: 12px">Message</a>
+        </div>
+        <button data-cancel style="background: transparent; border: none; color: #B3172C; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; padding: 12px; cursor: pointer; text-decoration: underline">I am safe now, cancel the alert</button>
+      </section>
+    </div>
+
+    <aside style="flex: 1 1 280px; max-width: 400px; display: flex; flex-direction: column; gap: 14px">
+      <div><h2 style="margin: 0; font-size: 18px; font-weight: 600">Call directly</h2><div style="font-size: 13px; color: #6A6E7C; margin-top: 2px">Demo: these buttons do not dial</div></div>
+      <a href="#" style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 16px 18px; text-decoration: none; color: #1E2230"><span style="font-size: 17px">Police</span><span style="font-size: 24px; font-weight: 700; color: #B3172C">999</span></a>
+      <a href="#" style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 16px 18px; text-decoration: none; color: #1E2230"><span style="font-size: 17px">Ambulance</span><span style="font-size: 24px; font-weight: 700; color: #B3172C">997</span></a>
+      <a href="#" style="display: flex; justify-content: space-between; align-items: center; background: #FFFFFF; border-radius: 16px; padding: 16px 18px; text-decoration: none; color: #1E2230"><span style="font-size: 17px">Fire</span><span style="font-size: 24px; font-weight: 700; color: #B3172C">998</span></a>
+      <a href="#" style="margin-top: 6px; display: flex; align-items: center; gap: 12px; background: #1E2230; color: #FFFFFF; border-radius: 16px; padding: 16px 18px; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><span style="font-size: 17px; font-weight: 600">Report a missing person</span></a>
+      <a href="#" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; color: #1E2230; border-radius: 16px; padding: 16px 18px; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E6FB0" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="font-size: 17px; font-weight: 600">Tell family I am safe</span></a>
+    </aside>
+  </main>
+  </div>
+  <footer style="text-align: center; font-size: 13px; color: #6A6E7C; padding: 16px 24px 24px">SkyReach is a school project concept, not a real service. In a real emergency, call 999.</footer>
+</div>
+<script>
+// SkyReach Family demo. This is a school project: nothing here calls 999 or contacts anyone.
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var countTimer = null, helpTimer = null, count = 10, step = 0, start = 0;
+
+  // Tabs
+  function showTab(tab) {
+    var em = tab === 'emergency';
+    $('view-emergency').hidden = !em; $('view-emergency').style.display = em ? 'contents' : '';
+    $('view-family').hidden = em;
+    [['tab-em', em], ['tab-fa', !em]].forEach(function (t) {
+      var b = $(t[0]); b.setAttribute('aria-pressed', t[1]);
+      b.style.background = t[1] ? '#D3263A' : 'transparent'; b.style.color = t[1] ? '#FFFFFF' : '#1E2230';
+    });
+  }
+  $('tab-em').onclick = function () { showTab('emergency'); };
+  $('tab-fa').onclick = function () { showTab('family'); };
+
+  // SOS screens
+  function showScreen(name) {
+    ['home', 'count', 'help'].forEach(function (n) {
+      var el = $('screen-' + n); el.hidden = n !== name; el.style.display = n === name ? 'contents' : '';
+    });
+  }
+  function drawCount() { $('count').textContent = count; $('ring').setAttribute('stroke-dashoffset', String(691.15 * count / 10)); }
+  function cancel() { clearInterval(countTimer); clearInterval(helpTimer); count = 10; step = 0; drawCount(); showScreen('home'); }
+  document.querySelectorAll('[data-cancel]').forEach(function (b) { b.onclick = cancel; });
+  $('sos-btn').onclick = function () {
+    clearInterval(countTimer); count = 10; drawCount(); showScreen('count');
+    countTimer = setInterval(function () {
+      if (count <= 1) { clearInterval(countTimer); startHelp(); } else { count--; drawCount(); }
+    }, 1000);
+  };
+
+  // Status updates after SOS (runs fast for the demo)
+  var defs = [
+    ['Family alerted', 'Rra Kagiso and Lorato got your SOS and your location', 'Rra Kagiso and Lorato got your SOS and your location'],
+    ['Calling police on 999', 'Connecting your call (demo)', 'Connected. Police have your location (demo)'],
+    ['Police unit sent', 'Finding the nearest police unit', 'Police unit 2 is about 6 minutes away'],
+    ['Volunteer drone on its way', 'Finding a pilot near you', 'Drone B, flown by Kabo M., is coming to you'],
+    ['Drone is above your area', 'Waiting for the drone', 'Wave your arms so the camera can see you']
+  ];
+  var titles = ['Sending your SOS to family', 'Calling 999 for you', 'Help is on the way', 'Help is on the way', 'A drone can see your area'];
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function clock(i) { var d = new Date(start + i * 3000); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function drawSteps() {
+    $('help-title').textContent = titles[Math.min(step, 4)];
+    $('steps').innerHTML = defs.map(function (d, i) {
+      var done = i < step || (i === 4 && step === 4), active = i === step && !done;
+      var border = done ? '#1E7A46' : active ? '#D3263A' : '#D5D7DE', bg = done ? '#1E7A46' : '#FFFFFF';
+      var color = done || active ? '#1E2230' : '#8A8E9A';
+      return '<div style="display:flex;gap:14px;align-items:flex-start;padding:9px 0">' +
+        '<span style="width:26px;height:26px;flex-shrink:0;border-radius:13px;background:' + bg + ';border:2px solid ' + border + ';color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + (done ? '✓' : '') + '</span>' +
+        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:' + color + '">' + esc(d[0]) + '</div>' +
+        '<div style="font-size:14px;color:#6A6E7C;margin-top:2px">' + esc(done ? d[2] : active ? d[1] : 'Waiting') + '</div></div>' +
+        '<span style="font-size:13px;color:#6A6E7C;white-space:nowrap">' + (done || active ? clock(i) : '') + '</span></div>';
+    }).join('');
+  }
+  function startHelp() {
+    step = 0; start = Date.now(); drawSteps(); showScreen('help');
+    clearInterval(helpTimer);
+    helpTimer = setInterval(function () { if (step >= 4) { clearInterval(helpTimer); return; } step++; drawSteps(); }, 3000);
+  }
+
+  // Family tab
+  var chips = { on: ['Sharing', '#E3F2E9', '#1E6B3E'], paused: ['Paused', '#FFF1D6', '#7A4B00'], off: ['Location off', '#ECECEF', '#3E4252'] };
+  var people = [
+    { initials: 'RK', name: 'Rra Kagiso', place: 'At work, Gaborone CBD', detail: 'Updated 2 min ago, battery 54%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
+    { initials: 'LM', name: 'Lorato, 11', place: 'Tlokweng Primary School', detail: 'Updated 5 min ago, battery 67%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
+    { initials: 'TM', name: 'Thato, 16', place: 'Last seen at Tlokweng Mall', detail: 'Paused for 1 hour by Thato, back at 14:10', s: 'paused', avBg: '#FFF1D6', avFg: '#7A4B00' },
+    { initials: 'MD', name: 'Nkoko Dineo', place: 'Mochudi', detail: 'Last check-in: “I am safe” at 08:00', s: 'off', avBg: '#ECECEF', avFg: '#3E4252' }
+  ];
+  var asked = {};
+  function drawMembers() {
+    $('members').innerHTML = people.map(function (p, i) {
+      var c = chips[p.s], done = !!asked[i];
+      return '<div style="background:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">' +
+        '<span style="width:48px;height:48px;flex-shrink:0;border-radius:24px;background:' + p.avBg + ';color:' + p.avFg + ';font-weight:600;display:flex;align-items:center;justify-content:center">' + esc(p.initials) + '</span>' +
+        '<div style="flex:1 1 180px;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:17px;font-weight:600">' + esc(p.name) + '</span>' +
+        '<span style="background:' + c[1] + ';color:' + c[2] + ';font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px">' + c[0] + '</span></div>' +
+        '<div style="font-size:15px;color:#3E4252;margin-top:3px">' + esc(p.place) + '</div><div style="font-size:14px;color:#6A6E7C;margin-top:2px">' + esc(p.detail) + '</div></div>' +
+        '<button data-ask="' + i + '" style="background:' + (done ? '#1E2230' : '#fff') + ';color:' + (done ? '#fff' : '#1E2230') + ';border:2px solid #1E2230;border-radius:12px;padding:10px 16px;font-family:Lexend,sans-serif;font-size:15px;font-weight:600;cursor:pointer">' + (done ? 'Asked' : 'Ask to check in') + '</button></div>';
+    }).join('');
+    document.querySelectorAll('[data-ask]').forEach(function (b) {
+      b.onclick = function () { var i = b.getAttribute('data-ask'); asked[i] = !asked[i]; drawMembers(); };
+    });
+  }
+  drawMembers();
+
+  var sharing = true;
+  $('share-btn').onclick = function () {
+    sharing = !sharing;
+    this.setAttribute('aria-pressed', sharing);
+    this.style.background = sharing ? '#1E7A46' : '#9AA0AC';
+    this.style.justifyContent = sharing ? 'flex-end' : 'flex-start';
+    $('share-text').textContent = sharing ? 'Your circle can see where you are' : 'Hidden from your circle';
+  };
+
+  // Demo links: never dial or leave the page
+  document.querySelectorAll('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+})();
+
+</script>
+</body>
+</html>
