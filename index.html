@@ -14,23 +14,29 @@ button:focus-visible,a:focus-visible{outline:3px solid #2E6FB0;outline-offset:3p
 .sr-pulse{animation:sr-pulse 2.2s ease-out infinite}
 @media (prefers-reduced-motion: reduce){.sr-pulse{animation:none}}
 </style>
-<style>[hidden]{display:none !important}</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>.sr-tip{background:#1E2230;color:#fff;border:none;border-radius:6px;font:600 12px Lexend,sans-serif;padding:3px 7px;box-shadow:none}.sr-tip::before{display:none}.leaflet-container{font-family:Lexend,sans-serif}</style>
 </head>
 <body>
+<div id="root"></div>
+<template id="app">
 <div style="min-height: 100vh; background: #FBF6F4; font-family: Lexend, sans-serif; color: #1E2230; display: flex; flex-direction: column">
   <header style="padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1100px; width: 100%; margin: 0 auto; box-sizing: border-box">
     <div style="display: flex; align-items: center; gap: 10px">
       <svg width="36" height="24" viewBox="0 0 40 26" fill="none" stroke="#D3263A" stroke-width="2.2" aria-hidden="true"><ellipse cx="8" cy="5" rx="7" ry="2"></ellipse><ellipse cx="32" cy="5" rx="7" ry="2"></ellipse><path d="M8 7v3h24V7"></path><rect x="14" y="10" width="12" height="7" rx="3" fill="#D3263A"></rect><path d="M16 17l-3 6M24 17l3 6"></path></svg>
       <span style="font-size: 21px; font-weight: 700">SkyReach</span>
     </div>
-    <nav aria-label="Sections" style="display: flex; gap: 6px; background: #FFFFFF; border-radius: 14px; padding: 5px">
-      <button id="tab-em" aria-pressed="true" style="background: #D3263A; color: #FFFFFF; border: none; border-radius: 10px; padding: 11px 20px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Emergency</button>
-      <button id="tab-fa" aria-pressed="false" style="background: transparent; color: #1E2230; border: none; border-radius: 10px; padding: 11px 20px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Family</button>
+    <nav aria-label="Sections" style="display: flex; flex-wrap: wrap; gap: 6px; background: #FFFFFF; border-radius: 14px; padding: 5px">
+      <button onClick="{{ tabs.em.go }}" aria-pressed="{{ tabs.em.on }}" style="background: {{ tabs.em.bg }}; color: {{ tabs.em.fg }}; border: none; border-radius: 10px; padding: 11px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Emergency</button>
+      <button onClick="{{ tabs.fa.go }}" aria-pressed="{{ tabs.fa.on }}" style="background: {{ tabs.fa.bg }}; color: {{ tabs.fa.fg }}; border: none; border-radius: 10px; padding: 11px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Family</button>
+      <button onClick="{{ tabs.pi.go }}" aria-pressed="{{ tabs.pi.on }}" style="background: {{ tabs.pi.bg }}; color: {{ tabs.pi.fg }}; border: none; border-radius: 10px; padding: 11px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Pilot</button>
+      <button onClick="{{ tabs.po.go }}" aria-pressed="{{ tabs.po.on }}" style="background: {{ tabs.po.bg }}; color: {{ tabs.po.fg }}; border: none; border-radius: 10px; padding: 11px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Police</button>
     </nav>
     <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 15px; color: #5B5F6E">Dumela, Naledi</span><span style="width: 40px; height: 40px; border-radius: 20px; background: #F3DCDC; color: #86101F; font-weight: 600; display: flex; align-items: center; justify-content: center">NM</span></div>
   </header>
 
-  <div id="view-family" hidden>
+  <sc-if value="{{ tabs.fa.on }}" hint-placeholder-val="{{ false }}">
   <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
     <div>
       <h1 style="margin: 0; font-size: 32px; font-weight: 700">Your family</h1>
@@ -38,86 +44,359 @@ button:focus-visible,a:focus-visible{outline:3px solid #2E6FB0;outline-offset:3p
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
       <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
-        <div id="members" style="display: flex; flex-direction: column; gap: 12px"></div>
+        <sc-for list="{{ members }}" as="m" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+            <span style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 24px; background: {{ m.avBg }}; color: {{ m.avFg }}; font-weight: 600; display: flex; align-items: center; justify-content: center">{{ m.initials }}</span>
+            <div style="flex: 1 1 180px; min-width: 0">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="font-size: 17px; font-weight: 600">{{ m.name }}</span><span style="background: {{ m.chipBg }}; color: {{ m.chipFg }}; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 12px">{{ m.status }}</span></div>
+              <div style="font-size: 15px; color: #3E4252; margin-top: 3px">{{ m.place }}</div>
+              <div style="font-size: 14px; color: #6A6E7C; margin-top: 2px">{{ m.detail }}</div>
+            </div>
+            <button onClick="{{ m.ask }}" style="background: {{ m.btnBg }}; color: {{ m.btnFg }}; border: 2px solid #1E2230; border-radius: 12px; padding: 10px 16px; font-family: Lexend, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">{{ m.btnLabel }}</button>
+          </div>
+        </sc-for>
         <a href="#" style="text-align: center; border: 2px dashed #D9C9C6; color: #3E4252; text-decoration: none; border-radius: 18px; padding: 16px; font-size: 16px; font-weight: 600">Add a family member</a>
       </div>
       <aside style="flex: 1 1 300px; max-width: 420px; display: flex; flex-direction: column; gap: 14px">
-        <div style="height: 260px; border-radius: 18px; overflow: hidden; background: #F4F1EF">
-          <svg width="100%" height="100%" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of where family members who share their location are">
-            <rect width="400" height="260" fill="#F4F1EF"></rect>
-            <g stroke="#FFFFFF" stroke-width="12" fill="none"><path d="M0 90 H400"></path><path d="M0 200 H400"></path><path d="M120 0 V260"></path><path d="M300 0 V260"></path></g>
-            <g stroke="#E7E1DD" stroke-width="4" fill="none"><path d="M0 145 H400"></path><path d="M210 0 V260"></path></g>
-            <g font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF">
-              <circle cx="300" cy="200" r="16" fill="#D3263A"></circle><text x="300" y="204" text-anchor="middle">NM</text>
-              <circle cx="120" cy="90" r="16" fill="#2E6FB0"></circle><text x="120" y="94" text-anchor="middle">RK</text>
-              <circle cx="255" cy="145" r="16" fill="#2E6FB0"></circle><text x="255" y="149" text-anchor="middle">LM</text>
-              <circle cx="345" cy="120" r="16" fill="#B07A16"></circle><text x="345" y="124" text-anchor="middle">TM</text>
-            </g>
-            <text x="12" y="248" font-family="Lexend, sans-serif" font-size="12" fill="#6A6E7C">Tlokweng and Gaborone</text>
-          </svg>
+        <div style="height: 280px; border-radius: 18px; position: relative; overflow: hidden; background: #B3A273">
+          <svg width="100%" height="100%" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aerial-style map of Tlokweng and the Notwane River next to Gaborone">
+  <defs>
+    <pattern id="fa-bush" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#B3A273"></rect><circle cx="5" cy="6" r="2.6" fill="#7E7B47"></circle><circle cx="15" cy="15" r="3.2" fill="#727243"></circle><circle cx="17" cy="4" r="1.6" fill="#8C8650"></circle></pattern>
+    <pattern id="fa-plots" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#C2B58E"></rect><rect x="2" y="2" width="7" height="6" fill="#E3DCCB"></rect><rect x="11" y="8" width="5" height="5" fill="#9E9A8C"></rect><circle cx="13" cy="3" r="2" fill="#7E7B47"></circle></pattern>
+    <pattern id="fa-city" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#BDB6A6"></rect><rect x="1" y="1" width="8" height="8" fill="#DAD6CC"></rect><rect x="10" y="9" width="5" height="6" fill="#A7A296"></rect></pattern>
+  </defs>
+  <rect width="800" height="460" fill="url(#fa-bush)"></rect>
+  <path d="M0 0 H210 C190 120 230 200 180 260 C150 300 160 380 130 460 H0 Z" fill="url(#fa-city)"></path>
+  <path d="M420 110 C520 80 690 100 770 150 L780 390 C650 420 500 410 420 360 C400 300 400 170 420 110 Z" fill="url(#fa-plots)"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#7D8A55" stroke-width="34"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#5F7A78" stroke-width="9"></path>
+  <path d="M0 262 L800 222" stroke="#5C5A52" stroke-width="16"></path>
+  <path d="M0 262 L800 222" stroke="#D9D3C4" stroke-width="11"></path>
+  <path d="M560 120 L540 400" stroke="#D9D3C4" stroke-width="6"></path>
+  <path d="M430 300 L770 300" stroke="#D9D3C4" stroke-width="5"></path>
+  <g font-family="Lexend, sans-serif" font-size="13" font-weight="600" fill="#1E2230" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">
+    <text x="24" y="36">Gaborone</text>
+    <text x="312" y="120" transform="rotate(72 312 120)">Notwane River</text>
+    <text x="110" y="248" transform="rotate(-3 110 248)">Tlokweng Road</text>
+    <text x="640" y="380">Tlokweng</text>
+    <text x="24" y="292">To Gaborone CBD</text>
+    <text x="632" y="246">To border post</text>
+  </g>
+  <text x="790" y="452" text-anchor="end" font-family="Lexend, sans-serif" font-size="11" fill="#FFFFFF" stroke="#1E2230" stroke-width="2.5" paint-order="stroke">Map illustration, not to scale</text>
+  <g font-family="Lexend, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF">
+    <circle cx="110" cy="200" r="17" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="3"></circle><text x="110" y="204" text-anchor="middle">RK</text>
+    <circle cx="640" cy="330" r="17" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="3"></circle><text x="640" y="334" text-anchor="middle">LM</text>
+    <circle cx="470" cy="190" r="17" fill="#B07A16" stroke="#FFFFFF" stroke-width="3"></circle><text x="470" y="194" text-anchor="middle">TM</text>
+    <circle cx="560" cy="252" r="17" fill="#D3263A" stroke="#FFFFFF" stroke-width="3"></circle><text x="560" y="256" text-anchor="middle">NM</text>
+  </g>
+</svg>
+          <div data-sat="family" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
         </div>
         <div style="background: #FFFFFF; border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <div><div style="font-size: 16px; font-weight: 600">Share my location</div><div style="font-size: 14px; color: #6A6E7C"><span id="share-text">Your circle can see where you are</span></div></div>
-          <button id="share-btn" aria-pressed="true" aria-label="Share my location" style="width: 56px; height: 32px; border-radius: 16px; border: none; background: #1E7A46; padding: 4px; display: flex; justify-content: flex-end; cursor: pointer"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></button>
+          <div><div style="font-size: 16px; font-weight: 600">Share my location</div><div style="font-size: 14px; color: #6A6E7C">{{ myShareText }}</div></div>
+          <button onClick="{{ toggleShare }}" aria-pressed="{{ sharing }}" aria-label="Share my location" style="width: 56px; height: 32px; border-radius: 16px; border: none; background: {{ shareBg }}; padding: 4px; display: flex; justify-content: {{ shareKnob }}; cursor: pointer"><span style="width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF"></span></button>
         </div>
         <p style="margin: 0; font-size: 14px; color: #6A6E7C; line-height: 1.5">If someone's phone goes silent for 15 minutes, everyone in the circle gets an alert with their last location.</p>
       </aside>
     </div>
   </main>
-  </div>
+  </sc-if>
 
-  <div id="view-emergency" style="display: contents">
+
+  <sc-if value="{{ tabs.po.on }}" hint-placeholder-val="{{ false }}">
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div><h1 style="margin: 0; font-size: 32px; font-weight: 700">Police command</h1><p style="margin: 6px 0 0; font-size: 16px; color: #5B5F6E">Missing Persons Unit view (demo)</p></div>
+    <sc-if value="{{ alertOff }}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; text-align: center; padding: 40px 24px">
+        <div style="font-size: 20px; font-weight: 600">No active SOS alerts</div>
+        <p style="margin: 8px auto 0; max-width: 420px; font-size: 16px; color: #5B5F6E; line-height: 1.5">When someone presses SOS, their alert and location appear here straight away.</p>
+        <button onClick="{{ tabs.em.go }}" style="margin-top: 18px; background: #1E2230; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Try it: go to Emergency and press SOS</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ alertOn }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; border: 2px solid #D3263A; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px">
+        <div><div style="font-size: 14px; font-weight: 600; color: #B3172C">New SOS at {{ sosTime }}</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">Naledi M.</div><div style="font-size: 16px; color: #3E4252; margin-top: 2px">Near Tlokweng Kgotla, Tlokweng</div></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <button onClick="{{ dispatch }}" style="background: {{ dispatchBg }}; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{ dispatchLabel }}</button>
+          <button onClick="{{ requestDrone }}" style="background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 12px; padding: 11px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{ requestLabel }}</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="position: relative; height: 420px; border-radius: 18px; overflow: hidden; background: #B3A273">
+          <svg width="100%" height="100%" viewBox="0 0 800 460" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Aerial-style map of Tlokweng and the Notwane River next to Gaborone">
+  <defs>
+    <pattern id="po-bush" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#B3A273"></rect><circle cx="5" cy="6" r="2.6" fill="#7E7B47"></circle><circle cx="15" cy="15" r="3.2" fill="#727243"></circle><circle cx="17" cy="4" r="1.6" fill="#8C8650"></circle></pattern>
+    <pattern id="po-plots" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#C2B58E"></rect><rect x="2" y="2" width="7" height="6" fill="#E3DCCB"></rect><rect x="11" y="8" width="5" height="5" fill="#9E9A8C"></rect><circle cx="13" cy="3" r="2" fill="#7E7B47"></circle></pattern>
+    <pattern id="po-city" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#BDB6A6"></rect><rect x="1" y="1" width="8" height="8" fill="#DAD6CC"></rect><rect x="10" y="9" width="5" height="6" fill="#A7A296"></rect></pattern>
+  </defs>
+  <rect width="800" height="460" fill="url(#po-bush)"></rect>
+  <path d="M0 0 H210 C190 120 230 200 180 260 C150 300 160 380 130 460 H0 Z" fill="url(#po-city)"></path>
+  <path d="M420 110 C520 80 690 100 770 150 L780 390 C650 420 500 410 420 360 C400 300 400 170 420 110 Z" fill="url(#po-plots)"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#7D8A55" stroke-width="34"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#5F7A78" stroke-width="9"></path>
+  <path d="M0 262 L800 222" stroke="#5C5A52" stroke-width="16"></path>
+  <path d="M0 262 L800 222" stroke="#D9D3C4" stroke-width="11"></path>
+  <path d="M560 120 L540 400" stroke="#D9D3C4" stroke-width="6"></path>
+  <path d="M430 300 L770 300" stroke="#D9D3C4" stroke-width="5"></path>
+  <g font-family="Lexend, sans-serif" font-size="13" font-weight="600" fill="#1E2230" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">
+    <text x="24" y="36">Gaborone</text>
+    <text x="312" y="120" transform="rotate(72 312 120)">Notwane River</text>
+    <text x="110" y="248" transform="rotate(-3 110 248)">Tlokweng Road</text>
+    <text x="640" y="380">Tlokweng</text>
+    <text x="24" y="292">To Gaborone CBD</text>
+    <text x="632" y="246">To border post</text>
+  </g>
+  <text x="790" y="452" text-anchor="end" font-family="Lexend, sans-serif" font-size="11" fill="#FFFFFF" stroke="#1E2230" stroke-width="2.5" paint-order="stroke">Map illustration, not to scale</text>
+  <circle cx="560" cy="252" r="62" fill="#D3263A" fill-opacity="0.14" stroke="#D3263A" stroke-width="2.5" stroke-dasharray="8 6" opacity="{{ ops.zoneOpacity }}"></circle>
+  <path d="M380 360 L560 252" stroke="#2E6FB0" stroke-width="4" stroke-dasharray="10 7" opacity="{{ ops.pathOpacity }}"></path>
+  <g><rect x="368" y="352" width="24" height="18" rx="4" fill="#1E2230"></rect><text x="380" y="392" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" stroke="#1E2230" stroke-width="3" paint-order="stroke">Launch point</text></g>
+  <g opacity="{{ ops.policeOpacity }}"><rect x="{{ ops.policeX0 }}" y="{{ ops.policeY0 }}" width="28" height="16" rx="5" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="2.5"></rect><text x="{{ ops.policeX }}" y="{{ ops.policeLabelY }}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" stroke="#1E2230" stroke-width="3" paint-order="stroke">Police unit 2</text></g>
+  <g opacity="{{ ops.sosOpacity }}"><circle cx="560" cy="252" r="13" fill="#D3263A" stroke="#FFFFFF" stroke-width="4"></circle><text x="580" y="272" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" stroke="#86101F" stroke-width="3" paint-order="stroke">SOS, Tlokweng Kgotla</text></g>
+  <g><circle cx="{{ ops.droneX }}" cy="{{ ops.droneY }}" r="17" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="3"></circle><path d="M{{ ops.droneX }} {{ ops.droneY }} m-9 -9 l18 18 m0 -18 l-18 18" stroke="#FFFFFF" stroke-width="2.5"></path><text x="{{ ops.droneX }}" y="{{ ops.droneLabelY }}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" stroke="#1F4E7E" stroke-width="3" paint-order="stroke">Drone B</text></g>
+</svg>
+          <div data-sat="ops" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
+          <div style="position: absolute; right: 12px; top: 12px; width: 44%; max-width: 230px; border-radius: 12px; overflow: hidden; background: #1C1530; border: 2px solid #FFFFFF; box-shadow: 0 6px 18px rgba(30,34,48,0.3)">
+            <div style="position: relative"><svg width="100%" viewBox="0 0 230 130" style="display: block" role="img" aria-label="Thermal camera view from Drone B">
+              <rect width="230" height="130" fill="#241A3D"></rect>
+              <ellipse cx="60" cy="90" rx="70" ry="30" fill="#33264F"></ellipse><ellipse cx="180" cy="40" rx="60" ry="24" fill="#2E2248"></ellipse>
+              <rect x="20" y="20" width="40" height="26" fill="#3E2F5C"></rect><rect x="150" y="80" width="46" height="30" fill="#3E2F5C"></rect>
+              <g opacity="{{ ops.personOpacity }}"><ellipse cx="118" cy="72" rx="9" ry="20" fill="#F28C28"></ellipse><circle cx="118" cy="46" r="7" fill="#FFD27A"></circle><ellipse cx="118" cy="70" rx="4" ry="12" fill="#FFF1B8"></ellipse></g>
+              <path d="M108 65 h20 M118 55 v20" stroke="#FFFFFF" stroke-width="1" opacity="0.6"></path>
+            </svg>
+              <div data-sat="cam" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
+              <svg viewBox="0 0 230 130" width="100%" style="position: absolute; inset: 0; z-index: 1; pointer-events: none" aria-hidden="true"><path d="M100 65 h30 M115 50 v30" stroke="#FFFFFF" stroke-width="1.5"></path><rect x="85" y="35" width="60" height="60" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4 4"></rect><g opacity="{{ ops.personOpacity }}"><circle cx="115" cy="65" r="12" fill="none" stroke="#FFD27A" stroke-width="2.5"></circle><circle cx="115" cy="65" r="4" fill="#FFD27A"></circle></g></svg>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font-size: 12px; color: #FFFFFF"><span>Drone B camera, close-up</span><span style="background: #D3263A; padding: 2px 6px; border-radius: 6px; font-weight: 700">{{ ops.feedLabel }}</span></div>
+          </div>
+          <div style="position: absolute; left: 12px; top: 12px; background: #1E2230; color: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600">{{ ops.statusText }}</div>
+          <div style="position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px">
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Battery </span><b>{{ ops.battery }}%</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Height </span><b>{{ ops.alt }} m</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Speed </span><b>{{ ops.speed }} m/s</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">To SOS </span><b>{{ ops.dist }} km</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Flight time left </span><b>{{ ops.timeLeft }} min</b></span>
+          </div>
+        </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px">
+          <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Live status, seen by everyone</h2>
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+            <div style="display: flex; gap: 14px; align-items: flex-start; padding: 9px 0">
+              <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; background: {{ s.dotBg }}; border: 2px solid {{ s.dotBorder }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{ s.mark }}</span>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 600; color: {{ s.color }}">{{ s.title }}</div><div style="font-size: 14px; color: #6A6E7C; margin-top: 2px">{{ s.note }}</div></div>
+              <span style="font-size: 13px; color: #6A6E7C; white-space: nowrap">{{ s.time }}</span>
+            </div>
+          </sc-for>
+        </div>
+        </div>
+        <aside style="flex: 1 1 300px; max-width: 420px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 600">Alerts</h2>
+          <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="3">
+            <div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #F0E8E6">
+              <span style="flex-shrink: 0; background: {{ a.bg }}; color: {{ a.fg }}; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px">{{ a.level }}</span>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">{{ a.title }}</div><div style="font-size: 13px; color: #6A6E7C">{{ a.note }}</div></div>
+            </div>
+          </sc-for>
+        </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+            <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 600">Drones near this SOS</h2>
+            <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #F0E8E6; font-size: 15px"><span><b>A</b> Police unit 2, 40 m</span><span style="color: #1E6B3E">Flying</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid #F0E8E6; font-size: 15px"><span><b>B</b> Kabo M., 50 m</span><span style="color: {{ droneBColor }}">{{ droneB }}</span></div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; font-size: 15px"><span><b>C</b> Lesego T., 60 m</span><span style="color: #5B5F6E">Available</span></div>
+            <p style="margin: 8px 0 0; font-size: 13px; color: #6A6E7C">Each drone has its own height so they never cross paths.</p>
+          </div>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ tabs.pi.on }}" hint-placeholder-val="{{ false }}">
+  <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px">
+      <div><h1 style="margin: 0; font-size: 32px; font-weight: 700">Pilot</h1><p style="margin: 6px 0 0; font-size: 16px; color: #5B5F6E">Kabo M., CAAB-registered volunteer</p></div>
+      <button onClick="{{ toggleAvail }}" aria-pressed="{{ avail }}" style="display: flex; align-items: center; gap: 12px; background: {{ availBg }}; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{ availLabel }}</button>
+    </div>
+    <sc-if value="{{ alertOff }}" hint-placeholder-val="{{ true }}">
+      <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; text-align: center; padding: 40px 24px">
+        <div style="font-size: 20px; font-weight: 600">No searches near you right now</div>
+        <p style="margin: 8px auto 0; max-width: 420px; font-size: 16px; color: #5B5F6E; line-height: 1.5">Stay available and you will be alerted when police ask for drones nearby.</p>
+        <button onClick="{{ tabs.em.go }}" style="margin-top: 18px; background: #1E2230; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Try it: go to Emergency and press SOS</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{ alertOn }}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{ notAccepted }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; border: 2px solid #D3263A; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px">
+          <div><div style="font-size: 14px; font-weight: 600; color: #B3172C">Police are asking for drones</div><div style="font-size: 22px; font-weight: 700; margin-top: 4px">SOS near Tlokweng Kgotla</div><div style="font-size: 16px; color: #3E4252; margin-top: 2px">About 1.2 km from your launch point</div></div>
+          <button onClick="{{ accept }}" style="background: #D3263A; color: #FFFFFF; border: none; border-radius: 12px; padding: 13px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">Accept and fly</button>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+        <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="position: relative; height: 420px; border-radius: 18px; overflow: hidden; background: #B3A273">
+          <svg width="100%" height="100%" viewBox="0 0 800 460" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="Aerial-style map of Tlokweng and the Notwane River next to Gaborone">
+  <defs>
+    <pattern id="pi-bush" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#B3A273"></rect><circle cx="5" cy="6" r="2.6" fill="#7E7B47"></circle><circle cx="15" cy="15" r="3.2" fill="#727243"></circle><circle cx="17" cy="4" r="1.6" fill="#8C8650"></circle></pattern>
+    <pattern id="pi-plots" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#C2B58E"></rect><rect x="2" y="2" width="7" height="6" fill="#E3DCCB"></rect><rect x="11" y="8" width="5" height="5" fill="#9E9A8C"></rect><circle cx="13" cy="3" r="2" fill="#7E7B47"></circle></pattern>
+    <pattern id="pi-city" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#BDB6A6"></rect><rect x="1" y="1" width="8" height="8" fill="#DAD6CC"></rect><rect x="10" y="9" width="5" height="6" fill="#A7A296"></rect></pattern>
+  </defs>
+  <rect width="800" height="460" fill="url(#pi-bush)"></rect>
+  <path d="M0 0 H210 C190 120 230 200 180 260 C150 300 160 380 130 460 H0 Z" fill="url(#pi-city)"></path>
+  <path d="M420 110 C520 80 690 100 770 150 L780 390 C650 420 500 410 420 360 C400 300 400 170 420 110 Z" fill="url(#pi-plots)"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#7D8A55" stroke-width="34"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#5F7A78" stroke-width="9"></path>
+  <path d="M0 262 L800 222" stroke="#5C5A52" stroke-width="16"></path>
+  <path d="M0 262 L800 222" stroke="#D9D3C4" stroke-width="11"></path>
+  <path d="M560 120 L540 400" stroke="#D9D3C4" stroke-width="6"></path>
+  <path d="M430 300 L770 300" stroke="#D9D3C4" stroke-width="5"></path>
+  <g font-family="Lexend, sans-serif" font-size="13" font-weight="600" fill="#1E2230" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">
+    <text x="24" y="36">Gaborone</text>
+    <text x="312" y="120" transform="rotate(72 312 120)">Notwane River</text>
+    <text x="110" y="248" transform="rotate(-3 110 248)">Tlokweng Road</text>
+    <text x="640" y="380">Tlokweng</text>
+    <text x="24" y="292">To Gaborone CBD</text>
+    <text x="632" y="246">To border post</text>
+  </g>
+  <text x="790" y="452" text-anchor="end" font-family="Lexend, sans-serif" font-size="11" fill="#FFFFFF" stroke="#1E2230" stroke-width="2.5" paint-order="stroke">Map illustration, not to scale</text>
+  <circle cx="560" cy="252" r="62" fill="#D3263A" fill-opacity="0.14" stroke="#D3263A" stroke-width="2.5" stroke-dasharray="8 6" opacity="{{ ops.zoneOpacity }}"></circle>
+  <path d="M380 360 L560 252" stroke="#2E6FB0" stroke-width="4" stroke-dasharray="10 7" opacity="{{ ops.pathOpacity }}"></path>
+  <g><rect x="368" y="352" width="24" height="18" rx="4" fill="#1E2230"></rect><text x="380" y="392" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" stroke="#1E2230" stroke-width="3" paint-order="stroke">Launch point</text></g>
+  <g opacity="{{ ops.policeOpacity }}"><rect x="{{ ops.policeX0 }}" y="{{ ops.policeY0 }}" width="28" height="16" rx="5" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="2.5"></rect><text x="{{ ops.policeX }}" y="{{ ops.policeLabelY }}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" stroke="#1E2230" stroke-width="3" paint-order="stroke">Police unit 2</text></g>
+  <g opacity="{{ ops.sosOpacity }}"><circle cx="560" cy="252" r="13" fill="#D3263A" stroke="#FFFFFF" stroke-width="4"></circle><text x="580" y="272" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" stroke="#86101F" stroke-width="3" paint-order="stroke">SOS, Tlokweng Kgotla</text></g>
+  <g><circle cx="{{ ops.droneX }}" cy="{{ ops.droneY }}" r="17" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="3"></circle><path d="M{{ ops.droneX }} {{ ops.droneY }} m-9 -9 l18 18 m0 -18 l-18 18" stroke="#FFFFFF" stroke-width="2.5"></path><text x="{{ ops.droneX }}" y="{{ ops.droneLabelY }}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="700" fill="#FFFFFF" stroke="#1F4E7E" stroke-width="3" paint-order="stroke">Drone B</text></g>
+</svg>
+          <div data-sat="ops" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
+          <div style="position: absolute; right: 12px; top: 12px; width: 44%; max-width: 230px; border-radius: 12px; overflow: hidden; background: #1C1530; border: 2px solid #FFFFFF; box-shadow: 0 6px 18px rgba(30,34,48,0.3)">
+            <div style="position: relative"><svg width="100%" viewBox="0 0 230 130" style="display: block" role="img" aria-label="Thermal camera view from Drone B">
+              <rect width="230" height="130" fill="#241A3D"></rect>
+              <ellipse cx="60" cy="90" rx="70" ry="30" fill="#33264F"></ellipse><ellipse cx="180" cy="40" rx="60" ry="24" fill="#2E2248"></ellipse>
+              <rect x="20" y="20" width="40" height="26" fill="#3E2F5C"></rect><rect x="150" y="80" width="46" height="30" fill="#3E2F5C"></rect>
+              <g opacity="{{ ops.personOpacity }}"><ellipse cx="118" cy="72" rx="9" ry="20" fill="#F28C28"></ellipse><circle cx="118" cy="46" r="7" fill="#FFD27A"></circle><ellipse cx="118" cy="70" rx="4" ry="12" fill="#FFF1B8"></ellipse></g>
+              <path d="M108 65 h20 M118 55 v20" stroke="#FFFFFF" stroke-width="1" opacity="0.6"></path>
+            </svg>
+              <div data-sat="cam" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
+              <svg viewBox="0 0 230 130" width="100%" style="position: absolute; inset: 0; z-index: 1; pointer-events: none" aria-hidden="true"><path d="M100 65 h30 M115 50 v30" stroke="#FFFFFF" stroke-width="1.5"></path><rect x="85" y="35" width="60" height="60" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4 4"></rect><g opacity="{{ ops.personOpacity }}"><circle cx="115" cy="65" r="12" fill="none" stroke="#FFD27A" stroke-width="2.5"></circle><circle cx="115" cy="65" r="4" fill="#FFD27A"></circle></g></svg>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; font-size: 12px; color: #FFFFFF"><span>Drone B camera, close-up</span><span style="background: #D3263A; padding: 2px 6px; border-radius: 6px; font-weight: 700">{{ ops.feedLabel }}</span></div>
+          </div>
+          <div style="position: absolute; left: 12px; top: 12px; background: #1E2230; color: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600">{{ ops.statusText }}</div>
+          <div style="position: absolute; left: 12px; bottom: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 8px">
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Battery </span><b>{{ ops.battery }}%</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Height </span><b>{{ ops.alt }} m</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Speed </span><b>{{ ops.speed }} m/s</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">To SOS </span><b>{{ ops.dist }} km</b></span>
+            <span style="background: #FFFFFF; border-radius: 10px; padding: 8px 12px; font-size: 14px"><span style="color: #6A6E7C">Flight time left </span><b>{{ ops.timeLeft }} min</b></span>
+          </div>
+        </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-wrap: wrap; gap: 10px"><button onClick="{{ cmds.hold }}" style="flex: 1 1 110px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 12px; padding: 11px 12px; font-family: Lexend, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Hold position</button><button onClick="{{ cmds.home }}" style="flex: 1 1 110px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 12px; padding: 11px 12px; font-family: Lexend, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Return home</button><button onClick="{{ cmds.land }}" style="flex: 1 1 110px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 12px; padding: 11px 12px; font-family: Lexend, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Land</button></div>
+            <div style="font-size: 14px; color: #5B5F6E">{{ cmdText }}</div>
+          </div>
+        </div>
+        <aside style="flex: 1 1 320px; max-width: 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px">
+            <div style="font-size: 14px; font-weight: 600; color: #1E6B3E">{{ assignTitle }}</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px">
+              <div style="flex: 1 1 110px; background: #FBF6F4; border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: #6A6E7C">Search height</div><div style="font-size: 22px; font-weight: 700">50 m</div></div>
+              <div style="flex: 1 1 110px; background: #FBF6F4; border-radius: 12px; padding: 12px 14px"><div style="font-size: 13px; color: #6A6E7C">Return-home height</div><div style="font-size: 22px; font-weight: 700">70 m</div></div>
+            </div>
+            <p style="margin: 12px 0 0; font-size: 15px; color: #3E4252; line-height: 1.5">Daylight only. Stay within 500 m of your drone. Footage goes to police only.</p>
+            <button onClick="{{ spot }}" style="margin-top: 14px; width: 100%; background: {{ spotBg }}; color: {{ spotFg }}; border: 2px solid #D3263A; border-radius: 12px; padding: 12px 18px; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; cursor: pointer">{{ spotLabel }}</button>
+          </div>
+          <div style="background: #FFFFFF; border-radius: 18px; padding: 18px 20px">
+          <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Live status, seen by everyone</h2>
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+            <div style="display: flex; gap: 14px; align-items: flex-start; padding: 9px 0">
+              <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; background: {{ s.dotBg }}; border: 2px solid {{ s.dotBorder }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{ s.mark }}</span>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 600; color: {{ s.color }}">{{ s.title }}</div><div style="font-size: 14px; color: #6A6E7C; margin-top: 2px">{{ s.note }}</div></div>
+              <span style="font-size: 13px; color: #6A6E7C; white-space: nowrap">{{ s.time }}</span>
+            </div>
+          </sc-for>
+        </div>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+  <sc-if value="{{ tabs.em.on }}" hint-placeholder-val="{{ true }}">
   <main style="flex: 1; width: 100%; max-width: 1100px; margin: 0 auto; padding: 8px 24px 32px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; justify-content: center">
 
-    <div id="screen-home" style="display: contents">
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
       <section style="flex: 999 1 460px; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12px">
         <h1 style="margin: 0; font-size: 34px; font-weight: 700">Are you in an emergency?</h1>
         <p style="margin: 0; font-size: 17px; color: #5B5F6E; line-height: 1.5; max-width: 380px">Press SOS. Your family and the police will see where you are.</p>
         <div style="position: relative; width: 280px; height: 280px; margin: 28px 0 20px; display: flex; align-items: center; justify-content: center">
           <span class="sr-pulse" style="position: absolute; inset: 0; border-radius: 50%; background: #F2C4C8"></span>
           <span style="position: absolute; inset: 20px; border-radius: 50%; background: #F7DDE0"></span>
-          <button id="sos-btn" aria-label="SOS. Starts a 10 second countdown" style="position: relative; width: 196px; height: 196px; border-radius: 50%; border: none; background: #D3263A; color: #FFFFFF; font-family: Lexend, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 14px 30px rgba(179,23,44,0.35)"><span style="font-size: 50px; font-weight: 700; letter-spacing: 2px">SOS</span><span style="font-size: 16px; opacity: 0.9">Thusa</span></button>
+          <button onClick="{{ startSos }}" aria-label="SOS. Starts a 10 second countdown" style="position: relative; width: 196px; height: 196px; border-radius: 50%; border: none; background: #D3263A; color: #FFFFFF; font-family: Lexend, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 14px 30px rgba(179,23,44,0.35)"><span style="font-size: 50px; font-weight: 700; letter-spacing: 2px">SOS</span><span style="font-size: 16px; opacity: 0.9">Thusa</span></button>
         </div>
         <div style="width: 100%; background: #FFFFFF; border-radius: 18px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; text-align: left; box-sizing: border-box">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D3263A" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
           <div><div style="font-size: 15px; font-weight: 600">You are here</div><div style="font-size: 15px; color: #5B5F6E">Near Tlokweng Kgotla, Tlokweng</div></div>
         </div>
       </section>
-    </div>
+    </sc-if>
 
-    <div id="screen-count" hidden>
+    <sc-if value="{{ isCounting }}" hint-placeholder-val="{{ false }}">
       <section style="flex: 999 1 460px; max-width: 560px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding-top: 12px">
         <h1 style="margin: 0; font-size: 34px; font-weight: 700">Sending your SOS</h1>
         <p style="margin: 0; font-size: 17px; color: #5B5F6E; line-height: 1.5">Pressed by mistake? Tap Cancel now.</p>
         <div style="position: relative; width: 260px; height: 260px; margin: 28px 0 20px">
-          <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#F3DCDC" stroke-width="16"></circle><circle cx="130" cy="130" r="110" fill="none" stroke="#D3263A" stroke-width="16" stroke-linecap="round" stroke-dasharray="691.15" id="ring" stroke-dashoffset="0" transform="rotate(-90 130 130)"></circle></svg>
-          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 72px; font-weight: 700; color: #B3172C"><span id="count">10</span></span><span style="font-size: 15px; color: #5B5F6E">seconds</span></div>
+          <svg width="260" height="260" viewBox="0 0 260 260" aria-hidden="true"><circle cx="130" cy="130" r="110" fill="none" stroke="#F3DCDC" stroke-width="16"></circle><circle cx="130" cy="130" r="110" fill="none" stroke="#D3263A" stroke-width="16" stroke-linecap="round" stroke-dasharray="691.15" stroke-dashoffset="{{ ringOffset }}" transform="rotate(-90 130 130)"></circle></svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center"><span style="font-size: 72px; font-weight: 700; color: #B3172C">{{ count }}</span><span style="font-size: 15px; color: #5B5F6E">seconds</span></div>
         </div>
-        <button data-cancel style="width: 100%; max-width: 360px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 14px; padding: 16px; font-family: Lexend, sans-serif; font-size: 18px; font-weight: 600; cursor: pointer">Cancel SOS</button>
+        <button onClick="{{ cancel }}" style="width: 100%; max-width: 360px; background: #FFFFFF; color: #1E2230; border: 2px solid #1E2230; border-radius: 14px; padding: 16px; font-family: Lexend, sans-serif; font-size: 18px; font-weight: 600; cursor: pointer">Cancel SOS</button>
       </section>
-    </div>
+    </sc-if>
 
-    <div id="screen-help" hidden>
+    <sc-if value="{{ isHelp }}" hint-placeholder-val="{{ false }}">
       <section style="flex: 999 1 460px; max-width: 620px; display: flex; flex-direction: column; gap: 16px">
         <div style="background: #D3263A; color: #FFFFFF; border-radius: 20px; padding: 22px">
-          <h1 style="margin: 0; font-size: 28px; font-weight: 700"><span id="help-title">Sending your SOS to family</span></h1>
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700">{{ helpTitle }}</h1>
           <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: #FFE6E8">Stay where you are if it is safe. Keep your phone on. We will update you here.</p>
           <span style="display: inline-block; margin-top: 12px; background: #FFFFFF; color: #86101F; font-size: 13px; font-weight: 600; padding: 5px 10px; border-radius: 10px">Demo only: no real call to 999 is made</span>
         </div>
         <div style="background: #FFFFFF; border-radius: 20px; padding: 18px 20px">
           <h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">What is happening now</h2>
-          <div id="steps"></div>
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+            <div style="display: flex; gap: 14px; align-items: flex-start; padding: 9px 0">
+              <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; background: {{ s.dotBg }}; border: 2px solid {{ s.dotBorder }}; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-sizing: border-box">{{ s.mark }}</span>
+              <div style="flex: 1; min-width: 0"><div style="font-size: 16px; font-weight: 600; color: {{ s.color }}">{{ s.title }}</div><div style="font-size: 14px; color: #6A6E7C; margin-top: 2px">{{ s.note }}</div></div>
+              <span style="font-size: 13px; color: #6A6E7C; white-space: nowrap">{{ s.time }}</span>
+            </div>
+          </sc-for>
         </div>
-        <div style="height: 260px; border-radius: 20px; overflow: hidden; background: #FFFFFF">
-          <svg width="100%" height="100%" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map showing your location and the police unit on its way">
-            <rect width="600" height="260" fill="#F4F1EF"></rect>
-            <g stroke="#FFFFFF" stroke-width="14" fill="none"><path d="M0 70 H600"></path><path d="M0 190 H600"></path><path d="M150 0 V260"></path><path d="M420 0 V260"></path></g>
-            <g stroke="#E7E1DD" stroke-width="5" fill="none"><path d="M0 130 H600"></path><path d="M290 0 V260"></path><path d="M520 0 V260"></path></g>
-            <path d="M150 190 H290 V70 H420" fill="none" stroke="#D3263A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
-            <circle cx="420" cy="70" r="14" fill="#D3263A" stroke="#FFFFFF" stroke-width="4"></circle>
-            <circle cx="150" cy="190" r="12" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="4"></circle>
-            <g font-family="Lexend, sans-serif" font-size="15" fill="#1E2230"><text x="438" y="56">You</text><text x="170" y="222">Police unit</text></g>
-          </svg>
+        <div style="height: 280px; border-radius: 20px; position: relative; overflow: hidden; background: #B3A273">
+          <svg width="100%" height="100%" viewBox="0 0 800 460" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aerial-style map of Tlokweng and the Notwane River next to Gaborone">
+  <defs>
+    <pattern id="em-bush" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#B3A273"></rect><circle cx="5" cy="6" r="2.6" fill="#7E7B47"></circle><circle cx="15" cy="15" r="3.2" fill="#727243"></circle><circle cx="17" cy="4" r="1.6" fill="#8C8650"></circle></pattern>
+    <pattern id="em-plots" width="18" height="16" patternUnits="userSpaceOnUse"><rect width="18" height="16" fill="#C2B58E"></rect><rect x="2" y="2" width="7" height="6" fill="#E3DCCB"></rect><rect x="11" y="8" width="5" height="5" fill="#9E9A8C"></rect><circle cx="13" cy="3" r="2" fill="#7E7B47"></circle></pattern>
+    <pattern id="em-city" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#BDB6A6"></rect><rect x="1" y="1" width="8" height="8" fill="#DAD6CC"></rect><rect x="10" y="9" width="5" height="6" fill="#A7A296"></rect></pattern>
+  </defs>
+  <rect width="800" height="460" fill="url(#em-bush)"></rect>
+  <path d="M0 0 H210 C190 120 230 200 180 260 C150 300 160 380 130 460 H0 Z" fill="url(#em-city)"></path>
+  <path d="M420 110 C520 80 690 100 770 150 L780 390 C650 420 500 410 420 360 C400 300 400 170 420 110 Z" fill="url(#em-plots)"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#7D8A55" stroke-width="34"></path>
+  <path d="M300 0 C270 70 330 130 300 200 C270 260 330 320 300 380 C285 420 300 440 290 460" fill="none" stroke="#5F7A78" stroke-width="9"></path>
+  <path d="M0 262 L800 222" stroke="#5C5A52" stroke-width="16"></path>
+  <path d="M0 262 L800 222" stroke="#D9D3C4" stroke-width="11"></path>
+  <path d="M560 120 L540 400" stroke="#D9D3C4" stroke-width="6"></path>
+  <path d="M430 300 L770 300" stroke="#D9D3C4" stroke-width="5"></path>
+  <g font-family="Lexend, sans-serif" font-size="13" font-weight="600" fill="#1E2230" stroke="#FFFFFF" stroke-width="3" paint-order="stroke">
+    <text x="24" y="36">Gaborone</text>
+    <text x="312" y="120" transform="rotate(72 312 120)">Notwane River</text>
+    <text x="110" y="248" transform="rotate(-3 110 248)">Tlokweng Road</text>
+    <text x="640" y="380">Tlokweng</text>
+    <text x="24" y="292">To Gaborone CBD</text>
+    <text x="632" y="246">To border post</text>
+  </g>
+  <text x="790" y="452" text-anchor="end" font-family="Lexend, sans-serif" font-size="11" fill="#FFFFFF" stroke="#1E2230" stroke-width="2.5" paint-order="stroke">Map illustration, not to scale</text>
+  <circle cx="560" cy="252" r="62" fill="#D3263A" fill-opacity="0.14" stroke="#D3263A" stroke-width="2.5" stroke-dasharray="8 6" opacity="{{ ops.zoneOpacity }}"></circle>
+  <g opacity="{{ ops.policeOpacity }}"><rect x="{{ ops.policeX0 }}" y="{{ ops.policeY0 }}" width="28" height="16" rx="5" fill="#2E6FB0" stroke="#FFFFFF" stroke-width="2.5"></rect><text x="{{ ops.policeX }}" y="{{ ops.policeLabelY }}" text-anchor="middle" font-family="Lexend, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" stroke="#1E2230" stroke-width="3" paint-order="stroke">Police unit 2</text></g>
+  <g opacity="{{ ops.sosOpacity }}"><circle cx="560" cy="252" r="13" fill="#D3263A" stroke="#FFFFFF" stroke-width="4"></circle><text x="580" y="272" font-family="Lexend, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" stroke="#86101F" stroke-width="3" paint-order="stroke">SOS, Tlokweng Kgotla</text></g>
+</svg>
+          <div data-sat="help" style="position: absolute; inset: 0; z-index: 0; isolation: isolate"></div>
         </div>
         <div style="background: #FFFFFF; border-radius: 20px; padding: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
           <span style="width: 48px; height: 48px; border-radius: 24px; background: #DCE9F5; color: #1F4E7E; font-weight: 700; display: flex; align-items: center; justify-content: center">BPS</span>
@@ -129,9 +408,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #2E6FB0;outline-offset:3p
           <div style="flex: 1 1 160px"><div style="font-size: 16px; font-weight: 600">Rra Kagiso</div><div style="font-size: 15px; color: #5B5F6E">Family, alerted</div></div>
           <a href="#" style="border: 2px solid #1E2230; color: #1E2230; text-decoration: none; font-weight: 600; font-size: 16px; padding: 11px 20px; border-radius: 12px">Message</a>
         </div>
-        <button data-cancel style="background: transparent; border: none; color: #B3172C; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; padding: 12px; cursor: pointer; text-decoration: underline">I am safe now, cancel the alert</button>
+        <button onClick="{{ cancel }}" style="background: transparent; border: none; color: #B3172C; font-family: Lexend, sans-serif; font-size: 16px; font-weight: 600; padding: 12px; cursor: pointer; text-decoration: underline">I am safe now, cancel the alert</button>
       </section>
-    </div>
+    </sc-if>
 
     <aside style="flex: 1 1 280px; max-width: 400px; display: flex; flex-direction: column; gap: 14px">
       <div><h2 style="margin: 0; font-size: 18px; font-weight: 600">Call directly</h2><div style="font-size: 13px; color: #6A6E7C; margin-top: 2px">Demo: these buttons do not dial</div></div>
@@ -142,113 +421,243 @@ button:focus-visible,a:focus-visible{outline:3px solid #2E6FB0;outline-offset:3p
       <a href="#" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; color: #1E2230; border-radius: 16px; padding: 16px 18px; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2E6FB0" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg><span style="font-size: 17px; font-weight: 600">Tell family I am safe</span></a>
     </aside>
   </main>
-  </div>
+  </sc-if>
   <footer style="text-align: center; font-size: 13px; color: #6A6E7C; padding: 16px 24px 24px">SkyReach is a school project concept, not a real service. In a real emergency, call 999.</footer>
 </div>
+</template>
 <script>
-// SkyReach Family demo. This is a school project: nothing here calls 999 or contacts anyone.
-(function () {
-  var $ = function (id) { return document.getElementById(id); };
-  var countTimer = null, helpTimer = null, count = 10, step = 0, start = 0;
 
-  // Tabs
-  function showTab(tab) {
-    var em = tab === 'emergency';
-    $('view-emergency').hidden = !em; $('view-emergency').style.display = em ? 'contents' : '';
-    $('view-family').hidden = em;
-    [['tab-em', em], ['tab-fa', !em]].forEach(function (t) {
-      var b = $(t[0]); b.setAttribute('aria-pressed', t[1]);
-      b.style.background = t[1] ? '#D3263A' : 'transparent'; b.style.color = t[1] ? '#FFFFFF' : '#1E2230';
-    });
+// A tiny renderer for the SkyReach demo: fills the template below with the
+// component's values and re-draws it whenever the state changes.
+// This is a school project demo: nothing here calls 999 or contacts anyone.
+var root = document.getElementById('root');
+var tpl = document.getElementById('app');
+var app;
+function DCLogic(props) { this.props = props || {}; this.state = {}; }
+DCLogic.prototype.setState = function (patch) {
+  Object.assign(this.state, typeof patch === 'function' ? patch(this.state) : patch);
+  schedule();
+};
+var pending = false;
+function schedule() { if (!pending) { pending = true; Promise.resolve().then(function () { pending = false; render(); }); } }
+function look(scope, path) {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  return path.split('.').reduce(function (v, k) { return v == null ? v : v[k]; }, scope);
+}
+var WHOLE = /^\s*\{\{\s*([\w.$]+)\s*\}\}\s*$/, ANY = /\{\{\s*([\w.$]+)\s*\}\}/g;
+function fill(text, scope) { return text.replace(ANY, function (_, p) { var v = look(scope, p); return v == null ? '' : String(v); }); }
+function walk(node, scope, out) {
+  if (node.nodeType === 3) { out.appendChild(document.createTextNode(fill(node.nodeValue, scope))); return; }
+  if (node.nodeType !== 1) return;
+  var tag = node.localName;
+  if (tag === 'sc-if') {
+    var m = WHOLE.exec(node.getAttribute('value') || '');
+    if (m && look(scope, m[1])) node.childNodes.forEach(function (c) { walk(c, scope, out); });
+    return;
   }
-  $('tab-em').onclick = function () { showTab('emergency'); };
-  $('tab-fa').onclick = function () { showTab('family'); };
+  if (tag === 'sc-for') {
+    var list = look(scope, WHOLE.exec(node.getAttribute('list'))[1]) || [], as = node.getAttribute('as');
+    list.forEach(function (item, i) {
+      var inner = Object.create(scope); inner[as] = item; inner.$index = i;
+      node.childNodes.forEach(function (c) { walk(c, inner, out); });
+    });
+    return;
+  }
+  var el = node.namespaceURI === 'http://www.w3.org/2000/svg' ? document.createElementNS(node.namespaceURI, tag) : document.createElement(tag);
+  Array.prototype.forEach.call(node.attributes, function (a) {
+    if (a.name.indexOf('hint-') === 0) return;
+    var m = WHOLE.exec(a.value);
+    if (a.name === 'onclick') { var fn = m && look(scope, m[1]); if (typeof fn === 'function') el.addEventListener('click', function (e) { e.preventDefault(); fn(e); }); return; }
+    el.setAttribute(a.name, m ? String(look(scope, m[1])) : fill(a.value, scope));
+  });
+  var kids = tag === 'template' ? node.content : node;
+  kids.childNodes.forEach(function (c) { walk(c, scope, el); });
+  out.appendChild(el);
+}
+function render() {
+  var frag = document.createDocumentFragment();
+  var vals = app.renderVals();
+  tpl.content.childNodes.forEach(function (c) { walk(c, vals, frag); });
+  root.replaceChildren(frag);
+  if (window.SAT) SAT.update(vals);
+}
+// demo links never dial or leave the page
+root.addEventListener('click', function (e) { var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
 
-  // SOS screens
-  function showScreen(name) {
-    ['home', 'count', 'help'].forEach(function (n) {
-      var el = $('screen-' + n); el.hidden = n !== name; el.style.display = n === name ? 'contents' : '';
-    });
-  }
-  function drawCount() { $('count').textContent = count; $('ring').setAttribute('stroke-dashoffset', String(691.15 * count / 10)); }
-  function cancel() { clearInterval(countTimer); clearInterval(helpTimer); count = 10; step = 0; drawCount(); showScreen('home'); }
-  document.querySelectorAll('[data-cancel]').forEach(function (b) { b.onclick = cancel; });
-  $('sos-btn').onclick = function () {
-    clearInterval(countTimer); count = 10; drawCount(); showScreen('count');
-    countTimer = setInterval(function () {
-      if (count <= 1) { clearInterval(countTimer); startHelp(); } else { count--; drawCount(); }
-    }, 1000);
+// Real satellite maps for the GitHub version (Esri World Imagery, loaded with Leaflet).
+// If the satellite service can't load, the drawn map underneath stays visible.
+var SAT = (function () {
+  if (!window.L) return { update: function () {} };
+  var TILE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  var ATTR = 'Imagery &copy; Esri, Maxar, Earthstar Geographics, GIS User Community';
+  // Demo positions in Tlokweng, next to Gaborone (approximate, for illustration)
+  var SOS = [-24.6667, 25.9667], LAUNCH = [-24.6748, 25.9585], POLICE0 = [-24.6585, 25.9330];
+  var FAMILY = { RK: [-24.6555, 25.9105], LM: [-24.6712, 25.9738], TM: [-24.6632, 25.9618] };
+  var lerp = function (a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+  var pin = function (bg, text, size) {
+    size = size || 30;
+    return L.divIcon({ className: '', iconSize: [size, size], iconAnchor: [size / 2, size / 2],
+      html: '<div style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;background:' + bg + ';border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);color:#fff;font:700 11px Lexend,sans-serif;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + text + '</div>' });
   };
-
-  // Status updates after SOS (runs fast for the demo)
-  var defs = [
-    ['Family alerted', 'Rra Kagiso and Lorato got your SOS and your location', 'Rra Kagiso and Lorato got your SOS and your location'],
-    ['Calling police on 999', 'Connecting your call (demo)', 'Connected. Police have your location (demo)'],
-    ['Police unit sent', 'Finding the nearest police unit', 'Police unit 2 is about 6 minutes away'],
-    ['Volunteer drone on its way', 'Finding a pilot near you', 'Drone B, flown by Kabo M., is coming to you'],
-    ['Drone is above your area', 'Waiting for the drone', 'Wave your arms so the camera can see you']
-  ];
-  var titles = ['Sending your SOS to family', 'Calling 999 for you', 'Help is on the way', 'Help is on the way', 'A drone can see your area'];
-  function pad(n) { return String(n).padStart(2, '0'); }
-  function clock(i) { var d = new Date(start + i * 3000); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); }
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function drawSteps() {
-    $('help-title').textContent = titles[Math.min(step, 4)];
-    $('steps').innerHTML = defs.map(function (d, i) {
-      var done = i < step || (i === 4 && step === 4), active = i === step && !done;
-      var border = done ? '#1E7A46' : active ? '#D3263A' : '#D5D7DE', bg = done ? '#1E7A46' : '#FFFFFF';
-      var color = done || active ? '#1E2230' : '#8A8E9A';
-      return '<div style="display:flex;gap:14px;align-items:flex-start;padding:9px 0">' +
-        '<span style="width:26px;height:26px;flex-shrink:0;border-radius:13px;background:' + bg + ';border:2px solid ' + border + ';color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;box-sizing:border-box">' + (done ? '✓' : '') + '</span>' +
-        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:600;color:' + color + '">' + esc(d[0]) + '</div>' +
-        '<div style="font-size:14px;color:#6A6E7C;margin-top:2px">' + esc(done ? d[2] : active ? d[1] : 'Waiting') + '</div></div>' +
-        '<span style="font-size:13px;color:#6A6E7C;white-space:nowrap">' + (done || active ? clock(i) : '') + '</span></div>';
-    }).join('');
+  var label = function (m, text) { m.bindTooltip(text, { permanent: true, direction: 'top', offset: [0, -16], className: 'sr-tip' }); return m; };
+  var maps = {};
+  function make(kind) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:absolute;inset:0';
+    var cam = kind === 'cam';
+    var map = L.map(el, { zoomControl: false, attributionControl: !cam, dragging: !cam, scrollWheelZoom: false,
+      doubleClickZoom: !cam, boxZoom: false, keyboard: !cam, touchZoom: !cam });
+    // stay hidden until the first satellite picture arrives; until then the drawn map is shown
+    el.style.visibility = 'hidden';
+    L.tileLayer(TILE, { maxZoom: 19, maxNativeZoom: 18, attribution: ATTR }).addTo(map)
+      .once('tileload', function () { el.style.visibility = 'visible'; el.style.background = '#3B3A2E'; });
+    var o = { el: el, map: map, kind: kind };
+    if (kind === 'family') {
+      map.setView([-24.6630, 25.9420], 13);
+      label(L.marker(FAMILY.RK, { icon: pin('#2E6FB0', 'RK') }).addTo(map), 'Rra Kagiso, Gaborone CBD');
+      label(L.marker(FAMILY.LM, { icon: pin('#2E6FB0', 'LM') }).addTo(map), 'Lorato, school');
+      label(L.marker(FAMILY.TM, { icon: pin('#B07A16', 'TM') }).addTo(map), 'Thato, last seen');
+      label(L.marker(SOS, { icon: pin('#D3263A', 'NM') }).addTo(map), 'You, Tlokweng');
+    } else if (cam) {
+      map.setView(LAUNCH, 18);
+    } else {
+      map.setView([-24.6655, 25.9500], 14);
+      o.zone = L.circle(SOS, { radius: 450, color: '#D3263A', weight: 2, dashArray: '8 6', fillOpacity: 0.15 });
+      o.sos = label(L.marker(SOS, { icon: pin('#D3263A', 'SOS', 34) }), 'SOS, Tlokweng');
+      o.police = label(L.marker(POLICE0, { icon: pin('#2E6FB0', 'BPS', 32) }), 'Police unit 2');
+      if (kind === 'ops') {
+        L.marker(LAUNCH, { icon: pin('#1E2230', 'L', 24) }).addTo(map).bindTooltip('Launch point', { permanent: true, direction: 'bottom', offset: [0, 12], className: 'sr-tip' });
+        o.path = L.polyline([LAUNCH, SOS], { color: '#4DA3FF', weight: 4, dashArray: '10 7' }).addTo(map);
+        o.drone = label(L.marker(LAUNCH, { icon: pin('#2E6FB0', '&#10005;', 34), zIndexOffset: 1000 }).addTo(map), 'Drone B');
+      }
+    }
+    return o;
   }
-  function startHelp() {
-    step = 0; start = Date.now(); drawSteps(); showScreen('help');
-    clearInterval(helpTimer);
-    helpTimer = setInterval(function () { if (step >= 4) { clearInterval(helpTimer); return; } step++; drawSteps(); }, 3000);
-  }
-
-  // Family tab
-  var chips = { on: ['Sharing', '#E3F2E9', '#1E6B3E'], paused: ['Paused', '#FFF1D6', '#7A4B00'], off: ['Location off', '#ECECEF', '#3E4252'] };
-  var people = [
-    { initials: 'RK', name: 'Rra Kagiso', place: 'At work, Gaborone CBD', detail: 'Updated 2 min ago, battery 54%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
-    { initials: 'LM', name: 'Lorato, 11', place: 'Tlokweng Primary School', detail: 'Updated 5 min ago, battery 67%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
-    { initials: 'TM', name: 'Thato, 16', place: 'Last seen at Tlokweng Mall', detail: 'Paused for 1 hour by Thato, back at 14:10', s: 'paused', avBg: '#FFF1D6', avFg: '#7A4B00' },
-    { initials: 'MD', name: 'Nkoko Dineo', place: 'Mochudi', detail: 'Last check-in: “I am safe” at 08:00', s: 'off', avBg: '#ECECEF', avFg: '#3E4252' }
-  ];
-  var asked = {};
-  function drawMembers() {
-    $('members').innerHTML = people.map(function (p, i) {
-      var c = chips[p.s], done = !!asked[i];
-      return '<div style="background:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-wrap:wrap;align-items:center;gap:14px">' +
-        '<span style="width:48px;height:48px;flex-shrink:0;border-radius:24px;background:' + p.avBg + ';color:' + p.avFg + ';font-weight:600;display:flex;align-items:center;justify-content:center">' + esc(p.initials) + '</span>' +
-        '<div style="flex:1 1 180px;min-width:0"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span style="font-size:17px;font-weight:600">' + esc(p.name) + '</span>' +
-        '<span style="background:' + c[1] + ';color:' + c[2] + ';font-size:13px;font-weight:600;padding:4px 10px;border-radius:12px">' + c[0] + '</span></div>' +
-        '<div style="font-size:15px;color:#3E4252;margin-top:3px">' + esc(p.place) + '</div><div style="font-size:14px;color:#6A6E7C;margin-top:2px">' + esc(p.detail) + '</div></div>' +
-        '<button data-ask="' + i + '" style="background:' + (done ? '#1E2230' : '#fff') + ';color:' + (done ? '#fff' : '#1E2230') + ';border:2px solid #1E2230;border-radius:12px;padding:10px 16px;font-family:Lexend,sans-serif;font-size:15px;font-weight:600;cursor:pointer">' + (done ? 'Asked' : 'Ask to check in') + '</button></div>';
-    }).join('');
-    document.querySelectorAll('[data-ask]').forEach(function (b) {
-      b.onclick = function () { var i = b.getAttribute('data-ask'); asked[i] = !asked[i]; drawMembers(); };
+  function show(o, layer, on) { if (!layer) return; if (on && !o.map.hasLayer(layer)) layer.addTo(o.map); if (!on && o.map.hasLayer(layer)) o.map.removeLayer(layer); }
+  function update(vals) {
+    var ops = vals.ops || {}, pr = ops.pr || 0, pp = ops.pp || 0;
+    var dronePos = lerp(LAUNCH, SOS, pr), policePos = lerp(POLICE0, SOS, pp * 0.92);
+    document.querySelectorAll('[data-sat]').forEach(function (slot) {
+      var kind = slot.getAttribute('data-sat');
+      var o = maps[kind] || (maps[kind] = make(kind));
+      if (o.el.parentNode !== slot) { slot.appendChild(o.el); setTimeout(function () { o.map.invalidateSize(); }, 0); }
+      if (kind === 'cam') { o.map.setView(dronePos, 18, { animate: false }); return; }
+      if (kind === 'family') return;
+      var alert = kind === 'help' || vals.alertOn;
+      show(o, o.zone, alert); show(o, o.sos, alert);
+      show(o, o.police, alert && ops.policeOpacity > 0);
+      if (o.police) o.police.setLatLng(policePos);
+      if (o.drone) { o.drone.setLatLng(dronePos); o.path.setStyle({ opacity: ops.pathOpacity }); }
     });
   }
-  drawMembers();
-
-  var sharing = true;
-  $('share-btn').onclick = function () {
-    sharing = !sharing;
-    this.setAttribute('aria-pressed', sharing);
-    this.style.background = sharing ? '#1E7A46' : '#9AA0AC';
-    this.style.justifyContent = sharing ? 'flex-end' : 'flex-start';
-    $('share-text').textContent = sharing ? 'Your circle can see where you are' : 'Hidden from your circle';
-  };
-
-  // Demo links: never dial or leave the page
-  document.querySelectorAll('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+  return { update: update };
 })();
 
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { screen: 'home', count: 10, tab: 'emergency', asked: {}, sharing: true, dispatched: false, requested: false, accepted: false, avail: true, spotted: false, sosAt: 0, cmd: '' }; }
+  componentWillUnmount() { clearInterval(this.timer); clearInterval(this.helpTimer); }
+  startHelp() {
+    const start = Date.now();
+    this.setState({ screen: 'help', count: 0, step: 0, start });
+    clearInterval(this.helpTimer);
+    this.helpTimer = setInterval(() => {
+      if (this.state.screen !== 'help' || this.state.step >= 4) { clearInterval(this.helpTimer); return; }
+      this.setState({ step: this.state.step + 1 });
+    }, 3000);
+  }
+  renderVals() {
+    const { screen, count } = this.state;
+    const step = this.state.step ?? 0, start = this.state.start ?? Date.now();
+    const cancel = () => { clearInterval(this.timer); clearInterval(this.helpTimer); this.setState({ screen: 'home', count: 10, step: 0, dispatched: false, requested: false, accepted: false, spotted: false, cmd: '' }); };
+    const defs = [
+      ['Family alerted', 'Rra Kagiso and Lorato got your SOS and your location', 'Rra Kagiso and Lorato got your SOS and your location'],
+      ['Calling police on 999', 'Connecting your call (demo)', 'Connected. Police have your location (demo)'],
+      ['Police unit sent', 'Finding the nearest police unit', 'Police unit 2 is about 6 minutes away'],
+      ['Volunteer drone on its way', 'Finding a pilot near you', 'Drone B, flown by Kabo M., is coming to you'],
+      ['Drone is above your area', 'Waiting for the drone', 'Wave your arms so the camera can see you']
+    ];
+    const clock = (i) => { const d = new Date(start + i * 3000); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ':' + String(d.getSeconds()).padStart(2, '0'); };
+    const steps = defs.map((d, i) => {
+      const done = i < step || (i === 4 && step === 4), active = i === step && !done;
+      return { title: d[0], note: done ? d[2] : (active ? d[1] : 'Waiting'), time: (done || active) ? clock(i) : '',
+        mark: done ? '✓' : '', dotBg: done ? '#1E7A46' : (active ? '#FFFFFF' : '#FFFFFF'),
+        dotBorder: done ? '#1E7A46' : (active ? '#D3263A' : '#D5D7DE'), color: (done || active) ? '#1E2230' : '#8A8E9A' };
+    });
+    const titles = ['Sending your SOS to family', 'Calling 999 for you', 'Help is on the way', 'Help is on the way', 'A drone can see your area'];
+    const helpTitle = titles[Math.min(step, 4)];
+    const startSos = () => {
+      clearInterval(this.timer);
+      this.setState({ screen: 'count', count: 10, sosAt: Date.now() });
+      this.timer = setInterval(() => {
+        const c = this.state.count;
+        if (this.state.screen !== 'count') { clearInterval(this.timer); return; }
+        if (c <= 1) { clearInterval(this.timer); this.startHelp(); }
+        else { this.setState({ count: c - 1 }); }
+      }, 1000);
+    };
+    const { tab, asked, sharing, dispatched, requested, accepted, avail, spotted, sosAt, cmd } = this.state;
+    const sosTime0 = (t) => t ? String(new Date(t).getHours()).padStart(2, '0') + ':' + String(new Date(t).getMinutes()).padStart(2, '0') : '';
+    const alertOn = screen === 'help';
+    const flying = alertOn && (accepted || step >= 3);
+    const pr = !flying ? 0 : (step >= 4 ? 1 : (step >= 3 ? 0.6 : 0.2));
+    const policeOn = alertOn && (dispatched || step >= 2);
+    const pp = !policeOn ? 0 : (step >= 4 ? 0.8 : (step >= 3 ? 0.7 : 0.45));
+    const px = Math.round(60 + (530 - 60) * pp), py = Math.round(262 - 40 * px / 800);
+    const sosT = sosTime0(sosAt);
+    const ops = {
+      pr, pp, zoneOpacity: alertOn ? 1 : 0, sosOpacity: alertOn ? 1 : 0, pathOpacity: flying ? 1 : 0.35,
+      policeOpacity: policeOn ? 1 : 0, policeX: px, policeX0: px - 14, policeY0: py - 8, policeLabelY: py - 14,
+      droneX: Math.round(380 + 180 * pr), droneY: Math.round(360 - 108 * pr), droneLabelY: Math.round(360 - 108 * pr) - 24,
+      battery: flying ? (pr >= 1 ? 71 : (pr >= 0.6 ? 74 : 77)) : 78, alt: flying ? (pr >= 0.6 ? 50 : 30) : 0,
+      speed: flying && pr < 1 ? 8 : 0, dist: (1.2 * (1 - pr)).toFixed(1), timeLeft: 22 - Math.round(pr * 4),
+      statusText: !flying ? 'Drone B ready at launch point' : (pr >= 1 ? 'Drone B hovering over the SOS' : 'Drone B flying to the SOS'),
+      personOpacity: pr >= 1 ? 1 : 0, feedLabel: flying ? 'LIVE' : 'STANDBY'
+    };
+    const alerts = [];
+    if (alertOn && pr >= 1) alerts.push({ level: 'Info', bg: '#DCE9F5', fg: '#1F4E7E', title: 'Drone B is over the SOS location', note: 'Thermal camera shows a person' });
+    if (spotted) alerts.push({ level: 'Urgent', bg: '#F9D7DB', fg: '#86101F', title: 'Possible sighting from Drone B', note: 'Check the thermal camera' });
+    if (flying) alerts.push({ level: 'Info', bg: '#DCE9F5', fg: '#1F4E7E', title: 'Drone B accepted the search', note: 'Kabo M., launch point 1.2 km away' });
+    if (policeOn) alerts.push({ level: 'Info', bg: '#DCE9F5', fg: '#1F4E7E', title: 'Police unit 2 on the way', note: 'Along Tlokweng Road' });
+    if (alertOn) alerts.push({ level: 'Urgent', bg: '#F9D7DB', fg: '#86101F', title: 'SOS from Naledi M.', note: 'Near Tlokweng Kgotla at ' + sosT });
+    const cmdName = { hold: 'Hold position', home: 'Return home', land: 'Land' };
+    const cmds = { hold: () => this.setState({ cmd: 'hold' }), home: () => this.setState({ cmd: 'home' }), land: () => this.setState({ cmd: 'land' }) };
+    const chips = { on: ['Sharing', '#E3F2E9', '#1E6B3E'], paused: ['Paused', '#FFF1D6', '#7A4B00'], off: ['Location off', '#ECECEF', '#3E4252'] };
+    const people = [
+      { id: 'rk', initials: 'RK', name: 'Rra Kagiso', place: 'At work, Gaborone CBD', detail: 'Updated 2 min ago, battery 54%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
+      { id: 'lm', initials: 'LM', name: 'Lorato, 11', place: 'Tlokweng Primary School', detail: 'Updated 5 min ago, battery 67%', s: 'on', avBg: '#DCE9F5', avFg: '#1F4E7E' },
+      { id: 'tm', initials: 'TM', name: 'Thato, 16', place: 'Last seen near Tlokweng shops', detail: 'Paused for 1 hour by Thato, back at 14:10', s: 'paused', avBg: '#FFF1D6', avFg: '#7A4B00' },
+      { id: 'md', initials: 'MD', name: 'Nkoko Dineo', place: 'Mochudi', detail: 'Last check-in: “I am safe” at 08:00', s: 'off', avBg: '#ECECEF', avFg: '#3E4252' }
+    ];
+    const members = people.map((p) => {
+      const c = chips[p.s], done = !!asked[p.id];
+      return { ...p, status: c[0], chipBg: c[1], chipFg: c[2],
+        btnLabel: done ? 'Asked' : 'Ask to check in', btnBg: done ? '#1E2230' : '#FFFFFF', btnFg: done ? '#FFFFFF' : '#1E2230',
+        ask: () => this.setState({ asked: { ...this.state.asked, [p.id]: !done } }) };
+    });
+    return {
+      tabs: ['em', 'fa', 'pi', 'po'].reduce((o, k) => { const name = { em: 'emergency', fa: 'family', pi: 'pilot', po: 'police' }[k], on = tab === name; o[k] = { on, bg: on ? '#D3263A' : 'transparent', fg: on ? '#FFFFFF' : '#1E2230', go: () => this.setState({ tab: name }) }; return o; }, {}),
+      alertOn, alertOff: !alertOn,
+      sosTime: sosAt ? String(new Date(sosAt).getHours()).padStart(2, '0') + ':' + String(new Date(sosAt).getMinutes()).padStart(2, '0') : '',
+      dispatch: () => this.setState({ dispatched: !dispatched }), dispatchLabel: dispatched ? 'Police unit 2 sent' : 'Send police unit', dispatchBg: dispatched ? '#1E7A46' : '#D3263A',
+      requestDrone: () => this.setState({ requested: true }), requestLabel: flying ? 'Drone B accepted' : (requested ? 'Request sent to pilots' : 'Ask pilots for a drone'),
+      droneB: flying ? (pr >= 1 ? 'Over the SOS' : 'Accepted, flying') : (requested ? 'Request sent' : 'Available'), droneBColor: flying ? '#1E6B3E' : (requested ? '#B3172C' : '#5B5F6E'),
+      accept: () => this.setState({ accepted: true, requested: true }), accepted: flying, notAccepted: !flying,
+      ops, alerts, cmds, cmdText: cmd ? 'Command sent: ' + cmdName[cmd] + ' (demo, no real drone)' : 'Controls are a demo and do not fly a real drone.',
+      assignTitle: flying ? 'You are Drone B' : 'Your assignment if you accept',
+      avail, toggleAvail: () => this.setState({ avail: !avail }), availLabel: avail ? 'Available for searches' : 'Offline', availBg: avail ? '#1E7A46' : '#6A6E7C',
+      spot: () => this.setState({ spotted: !spotted }), spotLabel: spotted ? 'Sighting sent to police' : 'Possible sighting', spotBg: spotted ? '#D3263A' : '#FFFFFF', spotFg: spotted ? '#FFFFFF' : '#B3172C',
+      members, sharing, toggleShare: () => this.setState({ sharing: !sharing }),
+      myShareText: sharing ? 'Your circle can see where you are' : 'Hidden from your circle',
+      shareBg: sharing ? '#1E7A46' : '#9AA0AC', shareKnob: sharing ? 'flex-end' : 'flex-start',
+      isHome: screen === 'home', isCounting: screen === 'count', isHelp: screen === 'help',
+      steps, helpTitle,
+      count, ringOffset: String(691.15 * (count / 10)), startSos, cancel
+    };
+  }
+}
+app = new Component({});
+render();
 </script>
 </body>
 </html>
